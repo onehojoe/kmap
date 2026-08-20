@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KMAP</title>
+<meta name="description" content="">
+<!-- 파비콘은 데이터 URI — 외부/추가 요청 0 원칙 유지(없으면 favicon.ico 404가 콘솔에 남는다) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230a0a0a%27/%3E%3Ccircle cx=%2716%27 cy=%2711%27 r=%273%27 fill=%27%233987e5%27/%3E%3Ccircle cx=%279%27 cy=%2722%27 r=%273%27 fill=%27%23199e70%27/%3E%3Ccircle cx=%2723%27 cy=%2722%27 r=%273%27 fill=%27%23d95926%27/%3E%3Cpath d=%27M16 11 9 22M16 11l7 11M9 22h14%27 stroke=%27%23ffffff%27 stroke-opacity=%27.45%27 stroke-width=%271.4%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css?v=38">
+</head>
+<body>
+
+<!-- ══════════════ 랜딩 ══════════════ -->
+<section id="landing">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="hero-veil" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">KMAP</div>
+    <div class="badge" data-c-title="privacyTitle">
+      <span class="led"></span><span class="mono" data-c="privacyMono"></span>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h1><span data-c="heroLine1"></span><br><em data-c="heroEm"></em><span data-c="heroLine2"></span></h1>
+
+    <div class="statusline">
+      <span class="mono" data-c="heroStat1"></span>
+      <span class="mono" data-c="heroStat2"></span>
+    </div>
+
+    <div class="samples" id="sampleRow" role="group"></div>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" data-c-aria="dropAria">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4l2 2.2h7A1.5 1.5 0 0 1 19 9.7v7.8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M12 16.5v-6m0 0-2.2 2.2M12 10.5l2.2 2.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <strong data-c="dropTitle"></strong>
+      <span class="mono" data-c="dropSub"></span>
+      <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 앱 ══════════════ -->
+<section id="app" hidden>
+  <header class="appbar">
+    <button class="ibtn" id="btnBack" data-c-title="back" aria-label="back">
+      <svg viewBox="0 0 20 20" width="16" height="16"><path d="M12 4 6 10l6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="brand sm">KMAP</div>
+    <div class="ds"><span id="setLabel">—</span><span class="mono dim" id="setDesc"></span></div>
+    <div class="appbar-right">
+      <div class="badge slim"><span class="led"></span><span class="mono" data-c="privacyShort"></span></div>
+      <button class="ibtn" id="btnTheme" data-c-title="themeTitle" aria-label="theme">◐</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <canvas id="graph"></canvas>
+    <div class="grid-bg canvas-grid" aria-hidden="true"></div>
+
+    <div class="asks" id="asks" role="group"></div>
+    <div class="answer" id="answer" hidden></div>
+
+    <div class="hud" id="stats"></div>
+
+    <div class="loadpill" id="progress" hidden>
+      <span class="led on"></span><span class="mono" id="progressText"></span>
+    </div>
+
+    <nav class="rail" id="rail" role="tablist">
+      <button class="rbtn" data-tab="view" aria-label="view">
+        <svg viewBox="0 0 24 24" width="19" height="19"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+        <span class="mono" data-c="tabView"></span>
+      </button>
+      <button class="rbtn" data-tab="clusters" aria-label="clusters">
+        <svg viewBox="0 0 24 24" width="19" height="19"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="16.5" cy="15" r="3.6" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="16" cy="6.5" r="2" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+        <span class="mono" data-c="tabClusters"></span>
+      </button>
+      <button class="rbtn" data-tab="sel" aria-label="selected">
+        <svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.1" fill="none" opacity=".5"/></svg>
+        <span class="mono" data-c="tabSel"></span>
+      </button>
+      <button class="rbtn" data-tab="export" aria-label="export">
+        <svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 4v10m0 0-3.4-3.4M12 14l3.4-3.4M5 17.5v1A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-1" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+        <span class="mono" data-c="tabExport"></span>
+      </button>
+    </nav>
+
+    <aside class="drawer" id="drawer" hidden>
+      <button class="drawer-x" id="drawerX" aria-label="close">×</button>
+
+      <section class="dsec" data-sec="view">
+        <h3 class="mono" data-c="hLegend"></h3>
+        <div class="legend" id="legend"></div>
+        <p class="note" data-c="legendNote"></p>
+        <h3 class="mono mt" data-c="hKinds"></h3>
+        <div class="chipset" id="kindFilter" role="group"></div>
+        <h3 class="mono mt" data-c="hRules"></h3>
+        <div class="chipset" id="ruleFilter" role="group"></div>
+      </section>
+
+      <section class="dsec" data-sec="clusters" hidden>
+        <h3 class="mono" data-c="hClusters"></h3>
+        <ul class="cluster-list" id="clusterList"></ul>
+      </section>
+
+      <section class="dsec" data-sec="sel" hidden>
+        <h3 class="mono" data-c="hSelected"></h3>
+        <div class="sel" id="selBody"><p class="note" data-c="selEmpty"></p></div>
+      </section>
+
+      <section class="dsec" data-sec="export" hidden>
+        <h3 class="mono" data-c="hExport"></h3>
+        <div class="export-head"><span data-c="exportPoster"></span><span class="tier free" data-c="tierFree"></span></div>
+        <div class="ratios" id="ratios"></div>
+        <button class="btn" id="btnPack"><span data-c="exportPack"></span><span class="tier free" data-c="tierFree"></span></button>
+        <button class="btn locked" id="btnPro"><span data-c="exportPro"></span><span class="tier pro" data-c="tierPro"></span></button>
+        <p class="note" data-c="exportNote"></p>
+      </section>
+    </aside>
+
+    <div class="brush" id="brush" hidden>
+      <button class="bbtn" id="btnPlay" aria-label="play">▶</button>
+      <span class="mono tiny" id="brushL"></span>
+      <div class="brush-track" id="brushTrack">
+        <canvas id="brushCv"></canvas>
+        <div class="brush-sel" id="brushSel"></div>
+      </div>
+      <span class="mono tiny" id="brushR"></span>
+      <button class="bbtn" id="btnRec" aria-label="record">●</button>
+      <button class="bbtn wide mono" id="btnAllTime"></button>
+    </div>
+
+    <footer class="strip" id="strip" role="group"></footer>
+  </main>
+</section>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/copy.js?v=38"></script>
+<script src="js/core.js?v=38"></script>
+<script src="js/render.js?v=38"></script>
+<script src="js/app.js?v=38"></script>
+</body>
+</html>

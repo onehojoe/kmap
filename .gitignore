@@ -1,0 +1,14 @@
+# 검수 캡처 (107장 45MB) — 배포에 불필요
+_test/
+
+# 디자인 작업물 · 참고자료 백업
+#  ★yt_*.jpg 는 유튜브 프레임 캡처(타인 저작물) — 공개 저장소에 올리지 않는다
+_design/
+
+# 로컬 서버 로그
+_serve.log
+
+# OS / 편집기
+Thumbs.db
+desktop.ini
+.DS_Store

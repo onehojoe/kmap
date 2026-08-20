@@ -1,0 +1,23 @@
+[
+  {
+    "key": "photos",
+    "label": "내 사진 1년",
+    "desc": "사진 400장의 촬영 시간·장소·장면 태그",
+    "count": 400,
+    "file": "photos.json"
+  },
+  {
+    "key": "notes",
+    "label": "노트 볼트",
+    "desc": "마크다운 노트 77장, 위키링크 연결",
+    "count": 77,
+    "file": "notes.json"
+  },
+  {
+    "key": "work",
+    "label": "업무 프로젝트 폴더",
+    "desc": "회의록·보고서·도면·메일 83개",
+    "count": 83,
+    "file": "work.json"
+  }
+]
